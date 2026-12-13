@@ -1,13 +1,24 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { readSetting, saveSetting } from '../lib/storage'
-import { applyTheme, readTheme, THEMES, type Theme } from '../lib/themes'
+import {
+  applyTheme,
+  markThemesSeen,
+  readSeenThemes,
+  readTheme,
+  THEMES,
+  type Theme,
+} from '../lib/themes'
 import Icon from './Icon'
 import './theme-picker.css'
 
 export default function ThemePicker() {
   const [active, setActive] = useState(readTheme)
+  const [seenThemes, setSeenThemes] = useState(readSeenThemes)
   const dialog = useRef<HTMLDialogElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
+  const shownThemes = useRef<string[] | null>(null)
+  const newThemes = seenThemes.length
+    ? THEMES.filter(({ id }) => !seenThemes.includes(id))
+    : []
 
   useLayoutEffect(() => {
     applyTheme(active)
@@ -15,13 +26,14 @@ export default function ThemePicker() {
 
   useLayoutEffect(() => {
     const picker = dialog.current
-    if (!picker || picker.open || readSetting('themePickerSeen') === '1') return
+    const hasUnseenThemes = THEMES.some(({ id }) => !seenThemes.includes(id))
+    if (!picker || picker.open || !hasUnseenThemes) return
 
     // Give the modal a focus target to return to when it closes.
     trigger.current?.focus()
     picker.showModal()
-    saveSetting('themePickerSeen', '1')
-  }, [])
+    shownThemes.current = markThemesSeen(seenThemes)
+  }, [seenThemes])
 
   return (
     <>
@@ -40,6 +52,12 @@ export default function ThemePicker() {
         ref={dialog}
         className="theme-dialog"
         aria-labelledby="theme-dialog-title"
+        aria-describedby={newThemes.length ? 'theme-announcement' : undefined}
+        onClose={() => {
+          if (!shownThemes.current) return
+          setSeenThemes(shownThemes.current)
+          shownThemes.current = null
+        }}
       >
         <div className="theme-dialog-header">
           <h2 id="theme-dialog-title">Choose theme</h2>
@@ -52,31 +70,53 @@ export default function ThemePicker() {
             <Icon name="close" size={18} />
           </button>
         </div>
+        {newThemes.length > 0 && (
+          <p className="theme-announcement" id="theme-announcement">
+            {newThemes.length === 1
+              ? 'New theme available'
+              : 'New themes available'}
+          </p>
+        )}
         <ul className="theme-presets">
-          {THEMES.map((theme) => (
-            <li key={theme.id}>
-              <button
-                type="button"
-                className="theme-option"
-                aria-pressed={theme.id === active.id}
-                aria-labelledby={`theme-name-${theme.id}`}
-                aria-describedby={`theme-description-${theme.id}`}
-                onClick={() => {
-                  setActive(theme)
-                  dialog.current?.close()
-                }}
-              >
-                <ThemePreview id={theme.id} />
-                <span className="theme-option-label">
-                  <strong id={`theme-name-${theme.id}`}>{theme.name}</strong>
-                  <span id={`theme-description-${theme.id}`}>
-                    {theme.description}
+          {THEMES.map((theme) => {
+            const isNew = newThemes.includes(theme)
+            return (
+              <li key={theme.id}>
+                <button
+                  type="button"
+                  className="theme-option"
+                  aria-pressed={theme.id === active.id}
+                  aria-labelledby={`theme-name-${theme.id}`}
+                  aria-describedby={`theme-description-${theme.id}${isNew ? ` theme-new-${theme.id}` : ''}`}
+                  onClick={() => {
+                    setActive(theme)
+                    dialog.current?.close()
+                  }}
+                >
+                  <ThemePreview id={theme.id} />
+                  <span className="theme-option-label">
+                    <span className="theme-option-title">
+                      <strong id={`theme-name-${theme.id}`}>
+                        {theme.name}
+                      </strong>
+                      {isNew && (
+                        <span
+                          className="theme-new"
+                          id={`theme-new-${theme.id}`}
+                        >
+                          New
+                        </span>
+                      )}
+                    </span>
+                    <span id={`theme-description-${theme.id}`}>
+                      {theme.description}
+                    </span>
                   </span>
-                </span>
-                {theme.id === active.id && <Icon name="check" size={15} />}
-              </button>
-            </li>
-          ))}
+                  {theme.id === active.id && <Icon name="check" size={15} />}
+                </button>
+              </li>
+            )
+          })}
         </ul>
       </dialog>
     </>

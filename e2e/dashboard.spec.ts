@@ -1,4 +1,5 @@
 import { expect, test as base } from '@playwright/test'
+import { THEMES } from '../src/lib/themes'
 
 const test = base.extend<{ seenThemePicker: boolean }>({
   seenThemePicker: [true, { option: true }],
@@ -6,10 +7,13 @@ const test = base.extend<{ seenThemePicker: boolean }>({
 
 test.beforeEach(async ({ page, baseURL, seenThemePicker }) => {
   if (seenThemePicker && baseURL) {
-    await page.addInitScript((origin) => {
-      if (window.location.origin === origin)
-        localStorage.setItem('logtime.themePickerSeen', '1')
-    }, new URL(baseURL).origin)
+    await page.addInitScript(
+      ({ origin, ids }) => {
+        if (window.location.origin === origin)
+          localStorage.setItem('logtime.seenThemes', JSON.stringify(ids))
+      },
+      { origin: new URL(baseURL).origin, ids: THEMES.map(({ id }) => id) },
+    )
   }
   await page.clock.setFixedTime(new Date('2026-09-09T12:00:00Z'))
   await page.route('**/api/get_log', (route) =>
@@ -48,6 +52,7 @@ test.describe('first visit', () => {
     await expect(
       dialog.getByRole('button', { name: 'Chronicle' }),
     ).toBeVisible()
+    await expect(dialog.getByText('New', { exact: true })).toHaveCount(0)
     await page.keyboard.press('Escape')
     await expect(dialog).toBeHidden()
 
@@ -64,6 +69,53 @@ test.describe('first visit', () => {
     await expect(html).toHaveAttribute('data-theme', 'showcase')
     await expect(dialog).toBeHidden()
     await page.getByLabel('Your campus login').fill('test-student')
+  })
+
+  test('announces an added theme once without switching the saved theme', async ({
+    page,
+    baseURL,
+  }) => {
+    await page.addInitScript(
+      ({ origin, seenIds }) => {
+        if (
+          window.location.origin === origin &&
+          localStorage.getItem('logtime.seenThemes') === null
+        ) {
+          localStorage.setItem('logtime.seenThemes', JSON.stringify(seenIds))
+          localStorage.setItem('logtime.theme', 'showcase')
+        }
+      },
+      {
+        origin: new URL(baseURL!).origin,
+        seenIds: THEMES.map(({ id }) => id).filter((id) => id !== 'chronicle'),
+      },
+    )
+
+    await page.goto('/')
+    const html = page.locator('html')
+    const dialog = page.getByRole('dialog', { name: 'Choose theme' })
+    const newBadge = dialog.getByText('New', { exact: true })
+    await expect(dialog).toBeVisible()
+    await expect(
+      dialog.getByText('New theme available', { exact: true }),
+    ).toBeVisible()
+    await expect(newBadge).toHaveCount(1)
+    await expect(
+      dialog
+        .getByRole('button', { name: 'Chronicle', exact: true })
+        .getByText('New', { exact: true }),
+    ).toBeVisible()
+    await expect(html).toHaveAttribute('data-theme', 'showcase')
+
+    await dialog.getByRole('button', { name: 'Close theme picker' }).click()
+    await page.reload()
+    const picker = page.getByRole('button', { name: 'Choose theme' })
+    await expect(picker).toBeVisible()
+    await expect(dialog).toBeHidden()
+    await expect(html).toHaveAttribute('data-theme', 'showcase')
+    await picker.click()
+    await expect(dialog).toBeVisible()
+    await expect(newBadge).toHaveCount(0)
   })
 })
 

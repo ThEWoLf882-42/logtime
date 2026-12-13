@@ -23,6 +23,28 @@ export const THEMES = [
 
 export type Theme = (typeof THEMES)[number]
 
+export function readSeenThemes(): string[] {
+  try {
+    const seen: unknown = JSON.parse(readSetting('seenThemes', 'null'))
+    if (Array.isArray(seen)) {
+      return seen.filter((id): id is string => typeof id === 'string')
+    }
+  } catch {
+    // Recover from invalid browser storage using the older picker flag.
+  }
+
+  if (readSetting('themePickerSeen') !== '1') return []
+
+  // The original one-time picker launched with these two themes.
+  return ['dark', 'showcase', readTheme().id]
+}
+
+export function markThemesSeen(previous: string[]) {
+  const seen = [...new Set([...previous, ...THEMES.map(({ id }) => id)])]
+  saveSetting('seenThemes', JSON.stringify(seen))
+  return seen
+}
+
 export function readTheme(): Theme {
   const saved = readSetting('theme')
   return THEMES.find(({ id }) => id === saved) ?? THEMES[0]

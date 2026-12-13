@@ -77,6 +77,22 @@ describe('dashboard', () => {
     render(<App />)
     expect(document.documentElement.dataset.theme).toBe('dark')
   })
+  it('announces a theme added after the original one-time picker', () => {
+    localStorage.setItem('logtime.themePickerSeen', '1')
+    localStorage.setItem('logtime.theme', 'showcase')
+    render(<App />)
+
+    const picker = within(screen.getByRole('dialog', { name: 'Choose theme' }))
+    expect(picker.getByText('New theme available')).toBeVisible()
+    expect(
+      within(picker.getByRole('button', { name: /^Chronicle$/ })).getByText(
+        'New',
+      ),
+    ).toBeVisible()
+    expect(
+      picker.getByRole('button', { name: /^Showcase$/, pressed: true }),
+    ).toBeVisible()
+  })
   it('links the signature to the author’s intra profile in a new tab', () => {
     vi.stubGlobal('fetch', vi.fn())
     render(<App />)
