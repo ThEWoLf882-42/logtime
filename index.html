@@ -11,11 +11,13 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Logtime — Monthly hours</title>
     <script>
-      // Apply a saved Showcase choice before first paint.
+      // Apply a saved theme before first paint.
       try {
-        if (localStorage.getItem('logtime.theme') === 'showcase') {
-          document.documentElement.dataset.theme = 'showcase'
-          document.querySelector('meta[name="theme-color"]').content = '#e9e9ec'
+        const theme = localStorage.getItem('logtime.theme')
+        if (theme === 'showcase' || theme === 'chronicle') {
+          document.documentElement.dataset.theme = theme
+          document.querySelector('meta[name="theme-color"]').content =
+            theme === 'showcase' ? '#e9e9ec' : '#0c141b'
         }
       } catch {}
     </script>

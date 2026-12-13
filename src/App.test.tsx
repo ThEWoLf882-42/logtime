@@ -52,17 +52,18 @@ describe('dashboard', () => {
     fireEvent.blur(screen.getByLabelText('Required hours'))
     expect(screen.getByLabelText('Required hours')).toHaveValue(150)
   })
-  it('offers both themes on the first visit and remembers the Showcase choice', () => {
+  it('offers all three themes on the first visit and remembers the Showcase choice', () => {
     vi.stubGlobal('fetch', vi.fn())
     const { unmount } = render(<App />)
     expect(document.documentElement.dataset.theme).toBe('dark')
     const picker = screen.getByRole('dialog', { name: 'Choose theme' })
     expect(picker).toBeVisible()
     const options = within(picker)
-    expect(options.getAllByRole('listitem')).toHaveLength(2)
+    expect(options.getAllByRole('listitem')).toHaveLength(3)
     expect(
       options.getByRole('button', { name: /^Original$/, pressed: true }),
     ).toBeVisible()
+    expect(options.getByRole('button', { name: /^Chronicle$/ })).toBeVisible()
     fireEvent.click(options.getByRole('button', { name: /^Showcase$/ }))
     expect(document.documentElement.dataset.theme).toBe('showcase')
     expect(localStorage.getItem('logtime.theme')).toBe('showcase')

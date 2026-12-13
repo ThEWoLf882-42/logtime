@@ -13,6 +13,12 @@ export const THEMES = [
     description: 'Editorial type, graph paper, and sticky-note days',
     browserColor: '#e9e9ec',
   },
+  {
+    id: 'chronicle',
+    name: 'Chronicle',
+    description: 'Bronze-trimmed day slots and a radial progress seal',
+    browserColor: '#0c141b',
+  },
 ] as const
 
 export type Theme = (typeof THEMES)[number]

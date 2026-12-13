@@ -6,6 +6,8 @@ import App from './App'
 import './index.css'
 import './dashboard-themes.css'
 import './components/showcase-calendar.css'
+import './chronicle.css'
+import './components/chronicle-calendar.css'
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>

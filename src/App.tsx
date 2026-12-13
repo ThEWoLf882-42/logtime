@@ -368,7 +368,12 @@ export default function App() {
         >
           <div className="hero">
             <h2 id="summary-title">Hours logged</h2>
-            <p className="hero-value">
+            <p
+              className="hero-value"
+              style={
+                { '--chronicle-progress': `${progress}%` } as CSSProperties
+              }
+            >
               <span className="total-hours">
                 {hasData ? shownTotal.toFixed(1) : '—'}
               </span>

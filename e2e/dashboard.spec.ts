@@ -45,6 +45,9 @@ test.describe('first visit', () => {
       dialog.getByRole('button', { name: 'Original', pressed: true }),
     ).toBeVisible()
     await expect(dialog.getByRole('button', { name: 'Showcase' })).toBeVisible()
+    await expect(
+      dialog.getByRole('button', { name: 'Chronicle' }),
+    ).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(dialog).toBeHidden()
 
@@ -208,6 +211,52 @@ test('Showcase changes the dashboard while retaining its controls', async ({
   await expect(
     page.getByRole('button', { name: /by Sun, Sep 20/ }),
   ).toBeVisible()
+})
+
+test('Chronicle keeps the finish planner usable in its desktop and mobile layouts', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Choose theme' }).click()
+  await page.getByRole('button', { name: 'Chronicle', exact: true }).click()
+  const html = page.locator('html')
+  await expect(html).toHaveAttribute('data-theme', 'chronicle')
+  await page.reload()
+  await expect(html).toHaveAttribute('data-theme', 'chronicle')
+
+  const layout = () =>
+    page.locator('.workspace').evaluate((workspace) => {
+      const summary = workspace
+        .querySelector('.summary')!
+        .getBoundingClientRect()
+      const daily = workspace
+        .querySelector('.daily-panel')!
+        .getBoundingClientRect()
+      if (daily.right <= summary.left) return 'board on left'
+      if (summary.bottom <= daily.top) return 'summary above board'
+      return 'unexpected layout'
+    })
+  await expect.poll(layout).toBe('board on left')
+
+  await page.setViewportSize({ width: 375, height: 812 })
+  await expect.poll(layout).toBe('summary above board')
+  await page.getByLabel('Your campus login').fill('test-student')
+  await page.getByRole('button', { name: 'Check hours' }).click()
+  await expect(page.getByRole('status')).toContainText(
+    'Loaded for test-student',
+  )
+  await page.getByRole('button', { name: /^Finish by Sunday, Sep 20/ }).click()
+  await expect(
+    page.getByRole('button', { name: /by Sun, Sep 20/ }),
+  ).toBeVisible()
+  await expect(page.getByRole('progressbar')).toHaveAttribute(
+    'aria-valuetext',
+    '42.0 of 120 hours',
+  )
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(375)
 })
 
 test('mobile cycle navigation and layout', async ({ page }) => {

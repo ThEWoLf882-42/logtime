@@ -25,7 +25,7 @@ Daily plans spread only the remaining hours evenly across today and the days thr
 
 Days fill in as their requests finish, and a thin line at the top of the page shows loading progress.
 
-The theme picker opens once on your first visit. Use the palette button anytime to preview and switch between **Original**, the compact dark ledger, and **Showcase**, an editorial dashboard inspired by the supplied 42 Shops UI showcase. Showcase uses graph paper, a pinned goal note, and daily sticky notes that fill from the bottom as hours are logged. Dashed lines mark the planned hours. Your login, required hours, and theme choice are saved in this browser. A saved login is only sent after you select **Check hours**. Hour records are kept in memory.
+The theme picker opens once on your first visit. Use the palette button to switch between **Original**, the compact dark ledger, **Showcase**, with graph paper and daily sticky notes, and **Chronicle**, with bronze day slots and a circular progress seal inspired by [Fruit K’s Witcher 3 UI redesign](https://www.behance.net/gallery/65452509/The-Witcher-3-UI-Redesign). Original is the default. Your login, required hours, and theme choice are saved in this browser. A saved login is only sent after you select **Check hours**. Hour records are kept in memory.
 
 The layout fills the viewport and fits without scrolling at common desktop sizes and portrait phone sizes of at least 740px height. On screens larger than about 1680×945, such as Retina iMacs and 4K displays, the whole interface scales up evenly: sizes are in `rem`, and the root font size grows with the viewport. Shorter viewports and increased browser zoom can scroll so content stays accessible. Light and dark backgrounds cover the entire page.
 

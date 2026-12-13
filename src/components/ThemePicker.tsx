@@ -84,6 +84,30 @@ export default function ThemePicker() {
 }
 
 function ThemePreview({ id }: { id: Theme['id'] }) {
+  if (id === 'chronicle') {
+    return (
+      <span
+        className="theme-preview theme-preview-chronicle"
+        aria-hidden="true"
+      >
+        <span className="theme-preview-head">
+          <b>Logtime</b>
+          <i />
+        </span>
+        <span className="theme-preview-chronicle-board">
+          <span className="theme-preview-chronicle-slots">
+            {[24, 52, 75, 42, 58, 32, 55, 0, 0, 0, 0, 0].map((fill, index) => (
+              <i key={index} style={{ backgroundSize: `${fill}% 2px` }} />
+            ))}
+          </span>
+          <span className="theme-preview-chronicle-seal">
+            <span className="theme-preview-total">64.0</span>
+          </span>
+        </span>
+      </span>
+    )
+  }
+
   return id === 'dark' ? (
     <span className="theme-preview theme-preview-ledger" aria-hidden="true">
       <span className="theme-preview-head">
