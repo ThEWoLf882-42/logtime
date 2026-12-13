@@ -84,7 +84,7 @@
   }
 }
 
-@container daily (min-width: 32rem) {
+@container daily (min-width: 30rem) {
   [data-theme='chronicle'] .day-grid {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
@@ -93,6 +93,24 @@
 @container daily (min-width: 40rem) {
   [data-theme='chronicle'] .day-grid {
     grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+}
+
+@container daily (min-width: 68rem) {
+  [data-theme='chronicle'] .day-grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 920px) {
+  [data-theme='chronicle'] .daily-panel {
+    align-self: stretch;
+  }
+
+  [data-theme='chronicle'] .day-grid {
+    grid-auto-rows: minmax(4.625rem, 1fr);
+    align-content: stretch;
+    gap: clamp(0.375rem, 0.7dvh, 0.625rem);
   }
 }
 
@@ -323,4 +341,29 @@
   background: #101820;
   white-space: normal;
   transform: translateX(-50%);
+}
+
+@media (min-width: 920px) {
+  [data-theme='chronicle'] .day-card {
+    padding: clamp(0.4375rem, 0.95dvh, 0.875rem);
+  }
+
+  [data-theme='chronicle'] .day-hours {
+    font-size: clamp(1rem, 2.6dvh, 1.5rem);
+  }
+}
+
+@media (min-width: 920px) and (max-height: 700px) {
+  [data-theme='chronicle'] .daily-panel {
+    padding-block: 0.75rem;
+  }
+
+  [data-theme='chronicle'] .day-grid {
+    grid-auto-rows: minmax(3.75rem, 1fr);
+  }
+
+  [data-theme='chronicle'] .day-card {
+    gap: 0.1875rem 0.125rem;
+    min-height: 3.75rem;
+  }
 }

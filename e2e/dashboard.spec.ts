@@ -213,7 +213,7 @@ test('Showcase changes the dashboard while retaining its controls', async ({
   ).toBeVisible()
 })
 
-test('Chronicle keeps the finish planner usable in its desktop and mobile layouts', async ({
+test('Chronicle fills the desktop and keeps the finish planner usable on mobile', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
@@ -257,6 +257,34 @@ test('Chronicle keeps the finish planner usable in its desktop and mobile layout
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(375)
+
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await expect.poll(layout).toBe('board on left')
+  const usage = await page.locator('.workspace').evaluate((workspace) => {
+    const board = workspace.querySelector('.daily-panel')!
+    const summary = workspace.querySelector('.summary')!
+    const grid = board.querySelector('.day-grid')!
+    const lastDay = grid.querySelector('.day-card:last-of-type')!
+    return {
+      unusedGridHeight:
+        grid.getBoundingClientRect().bottom -
+        lastDay.getBoundingClientRect().bottom,
+      panelBottomDifference: Math.abs(
+        board.getBoundingClientRect().bottom -
+          summary.getBoundingClientRect().bottom,
+      ),
+      pageHeight: document.documentElement.scrollHeight,
+    }
+  })
+  expect(usage.unusedGridHeight).toBeLessThanOrEqual(16)
+  expect(usage.panelBottomDifference).toBeLessThanOrEqual(2)
+  expect(usage.pageHeight).toBeLessThanOrEqual(901)
+
+  await page.setViewportSize({ width: 2560, height: 1080 })
+  const shellWidth = await page
+    .locator('.app-shell')
+    .evaluate((shell) => shell.getBoundingClientRect().width)
+  expect(shellWidth).toBeGreaterThanOrEqual(2560 * 0.95)
 })
 
 test('mobile cycle navigation and layout', async ({ page }) => {
