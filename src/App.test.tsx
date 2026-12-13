@@ -1,6 +1,30 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import App from './App'
+
+// jsdom exposes <dialog> but does not implement the native modal methods.
+Object.defineProperties(HTMLDialogElement.prototype, {
+  showModal: {
+    configurable: true,
+    value(this: HTMLDialogElement) {
+      this.open = true
+    },
+  },
+  close: {
+    configurable: true,
+    value(this: HTMLDialogElement) {
+      this.open = false
+      this.dispatchEvent(new Event('close'))
+    },
+  },
+})
 
 describe('dashboard', () => {
   it('starts without assumed hours and saves the requirement', () => {
@@ -28,18 +52,29 @@ describe('dashboard', () => {
     fireEvent.blur(screen.getByLabelText('Required hours'))
     expect(screen.getByLabelText('Required hours')).toHaveValue(150)
   })
-  it('defaults to the dark theme and remembers a light choice', () => {
+  it('offers both themes on the first visit and remembers the Showcase choice', () => {
     vi.stubGlobal('fetch', vi.fn())
     const { unmount } = render(<App />)
     expect(document.documentElement.dataset.theme).toBe('dark')
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Switch to light mode' }),
-    )
-    expect(document.documentElement.dataset.theme).toBe('light')
-    expect(localStorage.getItem('logtime.theme')).toBe('light')
+    const picker = screen.getByRole('dialog', { name: 'Choose theme' })
+    expect(picker).toBeVisible()
+    const options = within(picker)
+    expect(options.getAllByRole('listitem')).toHaveLength(2)
+    expect(
+      options.getByRole('button', { name: /^Original$/, pressed: true }),
+    ).toBeVisible()
+    fireEvent.click(options.getByRole('button', { name: /^Showcase$/ }))
+    expect(document.documentElement.dataset.theme).toBe('showcase')
+    expect(localStorage.getItem('logtime.theme')).toBe('showcase')
     unmount()
     render(<App />)
-    expect(document.documentElement.dataset.theme).toBe('light')
+    expect(document.documentElement.dataset.theme).toBe('showcase')
+    expect(screen.queryByRole('dialog', { name: 'Choose theme' })).toBeNull()
+  })
+  it('uses Original when a previously saved theme is unavailable', () => {
+    localStorage.setItem('logtime.theme', 'custom-abcd')
+    render(<App />)
+    expect(document.documentElement.dataset.theme).toBe('dark')
   })
   it('links the signature to the author’s intra profile in a new tab', () => {
     vi.stubGlobal('fetch', vi.fn())

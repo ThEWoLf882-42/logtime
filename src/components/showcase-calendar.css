@@ -1,0 +1,273 @@
+/* Each tile uses the same scale calculated by DailyGrid. */
+[data-theme='showcase'] .chart-axis {
+  display: none;
+}
+
+[data-theme='showcase'] .day-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: none;
+  grid-auto-flow: row;
+  gap: clamp(0.375rem, 1vw, 0.75rem);
+  align-content: start;
+  margin: 0;
+}
+
+@container daily (min-width: 26rem) {
+  [data-theme='showcase'] .day-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@container daily (min-width: 38rem) {
+  [data-theme='showcase'] .day-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@container daily (min-width: 52rem) {
+  [data-theme='showcase'] .day-grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+}
+
+[data-theme='showcase'] .day-card {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(1.25rem, 1fr) auto;
+  grid-template-areas: 'date date' 'hours badge' 'track track';
+  align-items: center;
+  gap: 0.375rem 0.1875rem;
+  min-height: 4.75rem;
+  padding: clamp(0.375rem, 0.8vw, 0.75rem);
+  border: 1px solid var(--rule);
+  border-radius: 0.75rem;
+  background: var(--paper);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-theme='showcase'] .day-card.is-weekend {
+  background: #fafaff;
+}
+
+[data-theme='showcase'] .day-card.is-future {
+  background: var(--showcase-wash);
+}
+
+[data-theme='showcase'] .day-card.is-after {
+  opacity: 0.75;
+}
+
+[data-theme='showcase'] .day-card.is-after .day-date {
+  opacity: 1;
+}
+
+[data-theme='showcase'] .day-card.is-today {
+  border-color: var(--showcase-blue);
+  background: var(--showcase-blue-wash);
+}
+
+[data-theme='showcase'] .day-card:is(.is-preview, .is-finish, :focus-within) {
+  z-index: 1;
+  border-color: var(--accent);
+  background: var(--showcase-blue-wash);
+  opacity: 1;
+}
+
+[data-theme='showcase'] .day-pick {
+  border-radius: inherit;
+}
+
+[data-theme='showcase'] .day-pick:focus-visible {
+  outline-offset: 1px;
+}
+
+[data-theme='showcase'] .day-card:is(.is-preview, .is-finish) .day-pick {
+  background:
+    linear-gradient(var(--accent), var(--accent)) left top,
+    linear-gradient(var(--accent), var(--accent)) right top,
+    linear-gradient(var(--accent), var(--accent)) left bottom,
+    linear-gradient(var(--accent), var(--accent)) right bottom;
+  background-repeat: no-repeat;
+  background-size: 0.25rem 0.25rem;
+  border-radius: 0;
+}
+
+[data-theme='showcase'] .day-date,
+[data-theme='showcase'] .day-date time {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 0.25rem;
+}
+
+[data-theme='showcase'] .day-date {
+  grid-area: date;
+  padding: 0;
+}
+
+[data-theme='showcase'] .day-date b {
+  padding: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 0.8125rem;
+}
+
+[data-theme='showcase'] .is-today .day-date b {
+  color: var(--accent);
+}
+
+[data-theme='showcase'] .weekday-narrow,
+[data-theme='showcase'] .is-month-start::after,
+[data-theme='showcase'] .day-plot::after {
+  display: none;
+}
+
+[data-theme='showcase'] .weekday-short,
+[data-theme='showcase'] .day-month {
+  position: static;
+  display: inline;
+  color: var(--ink-2);
+  font-family: var(--showcase-mono);
+  font-size: 0.5625rem;
+  line-height: 1;
+}
+
+[data-theme='showcase'] .day-plot {
+  display: contents;
+}
+
+[data-theme='showcase'] .day-hours {
+  position: static;
+  grid-area: hours;
+  justify-self: start;
+  color: var(--ink);
+  font-size: clamp(0.875rem, 1.35vw, 1.25rem);
+  font-weight: 650;
+  text-align: left;
+}
+
+[data-theme='showcase'] .day-card:is(.is-logged, .is-zero) .day-hours::after {
+  content: ' h';
+  color: var(--ink-2);
+  font-size: 0.625rem;
+  font-weight: 400;
+}
+
+[data-theme='showcase'] .is-over .day-hours {
+  color: color-mix(in srgb, var(--heat) 60%, var(--ink));
+}
+
+[data-theme='showcase'] .is-unavailable .day-hours {
+  display: none;
+}
+
+[data-theme='showcase'] .day-card::before {
+  content: '';
+  grid-area: track;
+  height: 0.3125rem;
+  border-radius: 999px;
+  background: var(--track);
+}
+
+[data-theme='showcase'] :is(.day-bar, .day-need, .day-missing) {
+  position: relative;
+  grid-area: track;
+  justify-self: start;
+  height: 0.3125rem;
+  margin: 0;
+  border-radius: 999px;
+}
+
+[data-theme='showcase'] .day-bar {
+  width: calc(var(--h) * 100%);
+  background: var(--showcase-blue);
+  transform-origin: left;
+  animation-name: grow-x;
+}
+
+[data-theme='showcase'] .day-bar-over {
+  top: 0;
+  bottom: 0;
+  left: auto;
+  width: calc((var(--h) - var(--base)) / var(--h) * 100%);
+  height: auto;
+}
+
+[data-theme='showcase'] .day-need {
+  z-index: 1;
+  width: calc(var(--need) * 100%);
+  border: 1px dashed var(--need-color, var(--accent));
+}
+
+[data-theme='showcase'] .day-missing {
+  width: 100%;
+}
+
+[data-theme='showcase'] .day-card:is(.is-future, .is-unknown) .day-status,
+[data-theme='showcase'] .day-card:not(.is-finish) .today-badge,
+[data-theme='showcase'] .finish-flag {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0;
+  clip: auto;
+  font-size: 0.625rem;
+  line-height: 1.15;
+}
+
+[data-theme='showcase'] .day-status {
+  grid-area: hours;
+  color: var(--ink-2);
+}
+
+[data-theme='showcase'] .is-unavailable .day-status {
+  color: var(--alert);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+[data-theme='showcase'] .day-card:not(.is-finish) .today-badge,
+[data-theme='showcase'] .finish-flag {
+  grid-area: badge;
+  padding: 0.125rem 0.25rem;
+  border: 0;
+  border-radius: 0.25rem;
+  background: var(--accent);
+  color: var(--paper);
+  font-weight: 600;
+  text-transform: none;
+}
+
+[data-theme='showcase'] .legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 0.75rem;
+  font-size: 0.6875rem;
+}
+
+/* The board wraps, so keep its shared finish-date preview in a stable spot. */
+[data-theme='showcase'] .chart-tip {
+  position: fixed;
+  inset: auto auto max(1rem, env(safe-area-inset-bottom)) 50%;
+  z-index: 9;
+  display: flex;
+  max-width: calc(100vw - 2rem);
+  border-radius: 0.625rem;
+  white-space: normal;
+  transform: translateX(-50%);
+}
+
+@container daily (max-width: 25.99rem) {
+  [data-theme='showcase'] .day-card:not(.is-finish) .today-badge {
+    display: none;
+  }
+
+  [data-theme='showcase'] .day-card.is-finish .finish-flag {
+    grid-area: hours;
+    justify-self: end;
+  }
+
+  [data-theme='showcase'] .day-card.is-finish .day-status {
+    clip: rect(0, 0, 0, 0);
+    position: absolute;
+  }
+}

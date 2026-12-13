@@ -1,6 +1,16 @@
-import { expect, test } from '@playwright/test'
+import { expect, test as base } from '@playwright/test'
 
-test.beforeEach(async ({ page }) => {
+const test = base.extend<{ seenThemePicker: boolean }>({
+  seenThemePicker: [true, { option: true }],
+})
+
+test.beforeEach(async ({ page, baseURL, seenThemePicker }) => {
+  if (seenThemePicker && baseURL) {
+    await page.addInitScript((origin) => {
+      if (window.location.origin === origin)
+        localStorage.setItem('logtime.themePickerSeen', '1')
+    }, new URL(baseURL).origin)
+  }
   await page.clock.setFixedTime(new Date('2026-09-09T12:00:00Z'))
   await page.route('**/api/get_log', (route) =>
     route.fulfill({
@@ -17,6 +27,41 @@ test.beforeEach(async ({ page }) => {
       },
     }),
   )
+})
+
+test.describe('first visit', () => {
+  test.use({ seenThemePicker: false })
+
+  test('introduces the themes once and lets visitors reopen the picker', async ({
+    page,
+  }) => {
+    await page.goto('/')
+    const html = page.locator('html')
+    const dialog = page.getByRole('dialog', { name: 'Choose theme' })
+    const picker = page.getByRole('button', { name: 'Choose theme' })
+
+    await expect(dialog).toBeVisible()
+    await expect(
+      dialog.getByRole('button', { name: 'Original', pressed: true }),
+    ).toBeVisible()
+    await expect(dialog.getByRole('button', { name: 'Showcase' })).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+
+    await page.reload()
+    await expect(picker).toBeVisible()
+    await expect(html).toHaveAttribute('data-theme', 'dark')
+    await expect(dialog).toBeHidden()
+    await picker.click()
+    await dialog.getByRole('button', { name: 'Showcase', exact: true }).click()
+    await expect(html).toHaveAttribute('data-theme', 'showcase')
+
+    await page.reload()
+    await expect(picker).toBeVisible()
+    await expect(html).toHaveAttribute('data-theme', 'showcase')
+    await expect(dialog).toBeHidden()
+    await page.getByLabel('Your campus login').fill('test-student')
+  })
 })
 
 test('check progress, keep every day visible, and save preferences', async ({
@@ -66,7 +111,8 @@ test('check progress, keep every day visible, and save preferences', async ({
     path: 'test-results/dashboard-dark.png',
     fullPage: true,
   })
-  await page.getByRole('button', { name: 'Switch to light mode' }).click()
+  await page.getByRole('button', { name: 'Choose theme' }).click()
+  await page.getByRole('button', { name: 'Showcase', exact: true }).click()
   await page.screenshot({
     path: 'test-results/dashboard-desktop.png',
     fullPage: true,
@@ -74,8 +120,74 @@ test('check progress, keep every day visible, and save preferences', async ({
   await page.reload()
   await expect(page.getByLabel('Required hours')).toHaveValue('150')
   await expect(page.getByLabel('Your campus login')).toHaveValue('test-student')
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'showcase')
   expect(errors).toEqual([])
+})
+
+test('Showcase changes the dashboard while retaining its controls', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 812 })
+  await page.goto('/')
+  const html = page.locator('html')
+  const picker = page.getByRole('button', { name: 'Choose theme' })
+  const dialog = page.getByRole('dialog', { name: 'Choose theme' })
+
+  await expect(html).toHaveAttribute('data-theme', 'dark')
+  await picker.click()
+  await dialog.getByRole('button', { name: 'Showcase', exact: true }).click()
+  await expect(html).toHaveAttribute('data-theme', 'showcase')
+  await expect(page.locator('body')).toHaveCSS(
+    'background-color',
+    'rgb(233, 233, 236)',
+  )
+  const summaryGrid = () =>
+    page
+      .locator('.summary')
+      .evaluate(
+        (summary) => getComputedStyle(summary, '::before').backgroundImage,
+      )
+  await expect.poll(summaryGrid).toContain('linear-gradient')
+  await expect(page.locator('.total-hours')).toHaveCSS('font-family', /serif/i)
+  const summaryColumns = () =>
+    page.locator('.summary').evaluate((summary) => {
+      const ruler = summary.querySelector('.ruler')!.getBoundingClientRect()
+      const stats = summary.querySelector('.stats')!.getBoundingClientRect()
+      return ruler.right <= stats.left ? 'beside' : 'stacked'
+    })
+  await expect.poll(summaryColumns).toBe('beside')
+  await expect(page.locator('.chart-axis')).toBeHidden()
+  const dayCards = page.locator('.day-card')
+  await expect(dayCards).toHaveCount(31)
+  const topOf = (index: number) =>
+    dayCards.nth(index).evaluate((card) => card.getBoundingClientRect().top)
+  expect(await topOf(6)).toBe(await topOf(0))
+  expect(await topOf(7)).toBeGreaterThan(await topOf(0))
+
+  await page.setViewportSize({ width: 375, height: 812 })
+  await expect.poll(summaryColumns).toBe('stacked')
+  expect(await topOf(2)).toBe(await topOf(0))
+  expect(await topOf(3)).toBeGreaterThan(await topOf(0))
+  await page.getByLabel('Your campus login').fill('test-student')
+  await page.getByRole('button', { name: 'Check hours' }).click()
+  await expect(page.getByRole('status')).toContainText(
+    'Loaded for test-student',
+  )
+  await page.getByRole('button', { name: /^Finish by Sunday, Sep 20/ }).click()
+  await expect(
+    page.getByRole('button', { name: /by Sun, Sep 20/ }),
+  ).toBeVisible()
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(375)
+
+  await picker.click()
+  await dialog.getByRole('button', { name: 'Original', exact: true }).click()
+  await expect(html).toHaveAttribute('data-theme', 'dark')
+  await expect.poll(summaryGrid).toBe('none')
+  await expect(
+    page.getByRole('button', { name: /by Sun, Sep 20/ }),
+  ).toBeVisible()
 })
 
 test('mobile cycle navigation and layout', async ({ page }) => {

@@ -11,11 +11,11 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Logtime — Monthly hours</title>
     <script>
-      // Dark is the default; apply a saved light choice before first paint.
+      // Apply a saved Showcase choice before first paint.
       try {
-        if (localStorage.getItem('logtime.theme') === 'light') {
-          document.documentElement.dataset.theme = 'light'
-          document.querySelector('meta[name="theme-color"]').content = '#f3f1ec'
+        if (localStorage.getItem('logtime.theme') === 'showcase') {
+          document.documentElement.dataset.theme = 'showcase'
+          document.querySelector('meta[name="theme-color"]').content = '#e9e9ec'
         }
       } catch {}
     </script>

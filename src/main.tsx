@@ -4,6 +4,8 @@ import ReactDOM from 'react-dom/client'
 import '@fontsource-variable/archivo/wdth.css'
 import App from './App'
 import './index.css'
+import './dashboard-themes.css'
+import './components/showcase-calendar.css'
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>

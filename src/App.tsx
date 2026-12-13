@@ -8,6 +8,7 @@ import {
 import Icon from './components/Icon'
 import Ruler from './components/Ruler'
 import DailyGrid from './components/DailyGrid'
+import ThemePicker from './components/ThemePicker'
 import { useLogs } from './hooks/useLogs'
 import { useTween } from './hooks/useTween'
 import {
@@ -39,7 +40,6 @@ import {
   validTarget,
 } from './lib/storage'
 
-const THEME_COLORS = { dark: '#121211', light: '#f3f1ec' }
 const trim = (value: number) => String(Number(value.toFixed(1)))
 const shortDate = (date: Date) =>
   formatDate(date, { weekday: 'short', month: 'short', day: 'numeric' })
@@ -54,8 +54,6 @@ export default function App() {
     validTarget(readSetting('target', String(DEFAULT_TARGET))),
   )
   const [targetInput, setTargetInput] = useState(String(target))
-  // Dark is the default; a theme chosen with the toggle is remembered.
-  const [dark, setDark] = useState(() => readSetting('theme') !== 'light')
   const [refresh, setRefresh] = useState(0)
   // An optional day to finish the goal by, kept until it passes.
   const [finishBy, setFinishBy] = useState<string | null>(
@@ -98,14 +96,6 @@ export default function App() {
     return () => window.clearInterval(timer)
   }, [])
   useEffect(() => {
-    const theme = dark ? 'dark' : 'light'
-    document.documentElement.dataset.theme = theme
-    document
-      .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', THEME_COLORS[theme])
-    saveSetting('theme', theme)
-  }, [dark])
-  useEffect(() => {
     saveSetting('finishBy', finishBy ?? '')
   }, [finishBy])
   useEffect(() => {
@@ -115,7 +105,7 @@ export default function App() {
       if (
         event.target instanceof Element &&
         event.target.closest(
-          'input, textarea, select, [contenteditable], .day-pick',
+          'input, textarea, select, [contenteditable], .day-pick, dialog',
         )
       )
         return
@@ -367,13 +357,7 @@ export default function App() {
             Today<span className="sr-only">: back to current cycle</span>
           </button>
         </div>
-        <button
-          className="icon-button theme-button"
-          onClick={() => setDark(!dark)}
-          aria-label={`Switch to ${dark ? 'light' : 'dark'} mode`}
-        >
-          <Icon name={dark ? 'sun' : 'moon'} size={18} />
-        </button>
+        <ThemePicker />
       </section>
 
       <main className="workspace">
