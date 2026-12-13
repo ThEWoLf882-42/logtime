@@ -109,10 +109,9 @@ function ThemePreview({ id }: { id: Theme['id'] }) {
         <i className="theme-preview-note" />
       </span>
       <span className="theme-preview-tiles">
-        {[35, 65, 42, 78, 53].map((width, index) => (
-          <span key={index}>
+        {[35, 65, 42, 78, 53].map((fill, index) => (
+          <span key={index} style={{ backgroundSize: `100% ${fill}%` }}>
             <i />
-            <i style={{ width: `${width}%` }} />
           </span>
         ))}
       </span>

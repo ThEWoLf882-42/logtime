@@ -127,6 +127,7 @@ test('check progress, keep every day visible, and save preferences', async ({
 test('Showcase changes the dashboard while retaining its controls', async ({
   page,
 }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.setViewportSize({ width: 1280, height: 812 })
   await page.goto('/')
   const html = page.locator('html')
@@ -173,6 +174,25 @@ test('Showcase changes the dashboard while retaining its controls', async ({
   await expect(page.getByRole('status')).toContainText(
     'Loaded for test-student',
   )
+  const loggedNote = page.locator('.day-card.is-logged').first()
+  const fill = await loggedNote.evaluate((note) => {
+    const bar = note.querySelector('.day-bar')!.getBoundingClientRect()
+    const bounds = note.getBoundingClientRect()
+    return {
+      height: bar.height / note.clientHeight,
+      share: parseFloat((note as HTMLElement).style.getPropertyValue('--h')),
+      width: bar.width,
+      noteWidth: note.clientWidth,
+      bottomGap: bounds.bottom - bar.bottom,
+    }
+  })
+  expect(fill.height).toBeCloseTo(fill.share, 2)
+  expect(fill.width).toBeCloseTo(fill.noteWidth, 0)
+  expect(fill.bottomGap).toBeLessThanOrEqual(2)
+  const forecast = page.locator('.day-card.is-future .day-need').first()
+  expect(
+    await forecast.evaluate((line) => line.getBoundingClientRect().width),
+  ).toBeGreaterThan(0)
   await page.getByRole('button', { name: /^Finish by Sunday, Sep 20/ }).click()
   await expect(
     page.getByRole('button', { name: /by Sun, Sep 20/ }),

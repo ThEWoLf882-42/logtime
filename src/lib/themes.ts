@@ -10,7 +10,7 @@ export const THEMES = [
   {
     id: 'showcase',
     name: 'Showcase',
-    description: 'Editorial type, paper textures, and playful day tiles',
+    description: 'Editorial type, graph paper, and sticky-note days',
     browserColor: '#e9e9ec',
   },
 ] as const

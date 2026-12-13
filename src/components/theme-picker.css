@@ -210,20 +210,18 @@
   display: grid;
   align-content: space-between;
   padding: 0.1875rem;
-  border: 1px solid #e2e2ea;
-  border-radius: 0.25rem;
-  background: #fff;
+  border: 1px solid #e8dba7;
+  border-radius: 0.125rem;
+  background:
+    linear-gradient(#f7d75d, #f7d75d) left bottom / 100% 0 no-repeat,
+    #fff8d8;
 }
 
 .theme-preview-tiles i {
+  width: 35%;
   height: 2px;
   border-radius: 999px;
-  background: #2f6bff;
-}
-
-.theme-preview-tiles i:first-child {
-  width: 35%;
-  background: #8c8d9c;
+  background: #8e7134;
 }
 
 @media (max-width: 420px) {
