@@ -18,6 +18,12 @@
           document.documentElement.dataset.theme = theme
           document.querySelector('meta[name="theme-color"]').content =
             theme === 'showcase' ? '#e9e9ec' : '#0c141b'
+        } else if (
+          theme === 'light' ||
+          localStorage.getItem('logtime.originalMode') === 'light'
+        ) {
+          document.documentElement.dataset.theme = 'light'
+          document.querySelector('meta[name="theme-color"]').content = '#f3f1ec'
         }
       } catch {}
     </script>

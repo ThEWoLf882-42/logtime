@@ -2,16 +2,24 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import {
   applyTheme,
   markThemesSeen,
+  readOriginalMode,
   readSeenThemes,
   readTheme,
   THEMES,
+  type OriginalMode,
   type Theme,
 } from '../lib/themes'
 import Icon from './Icon'
 import './theme-picker.css'
 
+const ORIGINAL_MODES = [
+  { id: 'dark', label: 'Dark' },
+  { id: 'light', label: 'Light' },
+] as const
+
 export default function ThemePicker() {
   const [active, setActive] = useState(readTheme)
+  const [originalMode, setOriginalMode] = useState(readOriginalMode)
   const [seenThemes, setSeenThemes] = useState(readSeenThemes)
   const dialog = useRef<HTMLDialogElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
@@ -21,8 +29,13 @@ export default function ThemePicker() {
     : []
 
   useLayoutEffect(() => {
-    applyTheme(active)
-  }, [active])
+    applyTheme(active, originalMode)
+  }, [active, originalMode])
+
+  function selectTheme(theme: Theme) {
+    setActive(theme)
+    dialog.current?.close()
+  }
 
   useLayoutEffect(() => {
     const picker = dialog.current
@@ -81,19 +94,21 @@ export default function ThemePicker() {
           {THEMES.map((theme) => {
             const isNew = newThemes.includes(theme)
             return (
-              <li key={theme.id}>
+              <li
+                key={theme.id}
+                className={
+                  theme.id === 'dark' ? 'theme-preset-original' : undefined
+                }
+              >
                 <button
                   type="button"
                   className="theme-option"
                   aria-pressed={theme.id === active.id}
                   aria-labelledby={`theme-name-${theme.id}`}
                   aria-describedby={`theme-description-${theme.id}${isNew ? ` theme-new-${theme.id}` : ''}`}
-                  onClick={() => {
-                    setActive(theme)
-                    dialog.current?.close()
-                  }}
+                  onClick={() => selectTheme(theme)}
                 >
-                  <ThemePreview id={theme.id} />
+                  <ThemePreview id={theme.id} originalMode={originalMode} />
                   <span className="theme-option-label">
                     <span className="theme-option-title">
                       <strong id={`theme-name-${theme.id}`}>
@@ -114,6 +129,29 @@ export default function ThemePicker() {
                   </span>
                   {theme.id === active.id && <Icon name="check" size={15} />}
                 </button>
+                {theme.id === 'dark' && (
+                  <div
+                    className="theme-modes"
+                    role="group"
+                    aria-label="Original appearance"
+                  >
+                    {ORIGINAL_MODES.map(({ id, label }) => (
+                      <button
+                        key={id}
+                        type="button"
+                        className="theme-mode"
+                        data-mode={id}
+                        aria-pressed={originalMode === id}
+                        onClick={() => {
+                          setOriginalMode(id)
+                          selectTheme(theme)
+                        }}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </li>
             )
           })}
@@ -123,7 +161,13 @@ export default function ThemePicker() {
   )
 }
 
-function ThemePreview({ id }: { id: Theme['id'] }) {
+function ThemePreview({
+  id,
+  originalMode,
+}: {
+  id: Theme['id']
+  originalMode: OriginalMode
+}) {
   if (id === 'chronicle') {
     return (
       <span
@@ -149,7 +193,11 @@ function ThemePreview({ id }: { id: Theme['id'] }) {
   }
 
   return id === 'dark' ? (
-    <span className="theme-preview theme-preview-ledger" aria-hidden="true">
+    <span
+      className="theme-preview theme-preview-ledger"
+      data-mode={originalMode}
+      aria-hidden="true"
+    >
       <span className="theme-preview-head">
         <b>logtime</b>
         <i />

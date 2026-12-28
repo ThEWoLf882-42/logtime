@@ -4,7 +4,7 @@ export const THEMES = [
   {
     id: 'dark',
     name: 'Original',
-    description: 'Focused dark ledger with a cobalt timeline',
+    description: 'Compact ledger with a cobalt timeline',
     browserColor: '#121211',
   },
   {
@@ -22,6 +22,7 @@ export const THEMES = [
 ] as const
 
 export type Theme = (typeof THEMES)[number]
+export type OriginalMode = 'dark' | 'light'
 
 export function readSeenThemes(): string[] {
   try {
@@ -50,10 +51,20 @@ export function readTheme(): Theme {
   return THEMES.find(({ id }) => id === saved) ?? THEMES[0]
 }
 
-export function applyTheme(theme: Theme) {
-  document.documentElement.dataset.theme = theme.id
+export function readOriginalMode(): OriginalMode {
+  // Before the theme picker, Original's light mode was saved as the theme ID.
+  return readSetting('theme') === 'light' ||
+    readSetting('originalMode') === 'light'
+    ? 'light'
+    : 'dark'
+}
+
+export function applyTheme(theme: Theme, originalMode: OriginalMode) {
+  const isOriginalLight = theme.id === 'dark' && originalMode === 'light'
+  document.documentElement.dataset.theme = isOriginalLight ? 'light' : theme.id
   document
     .querySelector('meta[name="theme-color"]')
-    ?.setAttribute('content', theme.browserColor)
+    ?.setAttribute('content', isOriginalLight ? '#f3f1ec' : theme.browserColor)
+  saveSetting('originalMode', originalMode)
   saveSetting('theme', theme.id)
 }

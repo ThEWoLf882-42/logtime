@@ -77,6 +77,14 @@ describe('dashboard', () => {
     render(<App />)
     expect(document.documentElement.dataset.theme).toBe('dark')
   })
+  it('restores the legacy light preference as a mode of Original', () => {
+    localStorage.setItem('logtime.theme', 'light')
+    render(<App />)
+
+    expect(document.documentElement.dataset.theme).toBe('light')
+    expect(localStorage.getItem('logtime.theme')).toBe('dark')
+    expect(localStorage.getItem('logtime.originalMode')).toBe('light')
+  })
   it('announces a theme added after the original one-time picker', () => {
     localStorage.setItem('logtime.themePickerSeen', '1')
     localStorage.setItem('logtime.theme', 'showcase')

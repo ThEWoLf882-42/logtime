@@ -119,6 +119,39 @@ test.describe('first visit', () => {
   })
 })
 
+test('Original switches between light and dark and remembers its appearance', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const html = page.locator('html')
+  const picker = page.getByRole('button', { name: 'Choose theme' })
+  const dialog = page.getByRole('dialog', { name: 'Choose theme' })
+  const appearance = dialog.getByRole('group', { name: 'Original appearance' })
+
+  await picker.click()
+  await appearance.getByRole('button', { name: 'Light', exact: true }).click()
+  await expect(dialog).toBeHidden()
+  await expect(html).toHaveAttribute('data-theme', 'light')
+  await expect(page.locator('body')).toHaveCSS(
+    'background-color',
+    'rgb(243, 241, 236)',
+  )
+
+  await page.reload()
+  await expect(html).toHaveAttribute('data-theme', 'light')
+  await picker.click()
+  await dialog.getByRole('button', { name: 'Showcase', exact: true }).click()
+  await expect(html).toHaveAttribute('data-theme', 'showcase')
+  await picker.click()
+  await dialog.getByRole('button', { name: 'Original', exact: true }).click()
+  await expect(html).toHaveAttribute('data-theme', 'light')
+
+  await picker.click()
+  await appearance.getByRole('button', { name: 'Dark', exact: true }).click()
+  await expect(dialog).toBeHidden()
+  await expect(html).toHaveAttribute('data-theme', 'dark')
+})
+
 test('check progress, keep every day visible, and save preferences', async ({
   page,
 }) => {
